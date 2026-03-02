@@ -6,9 +6,22 @@
       placeholder="What needs to be done?"
       :disabled="submitting"
     />
-    <button type="submit" :disabled="!title || submitting">
-      {{ submitting ? 'Adding...' : 'Add' }}
-    </button>
+    <textarea
+      v-model.trim="description"
+      placeholder="Description (optional)"
+      :disabled="submitting"
+      rows="2"
+    ></textarea>
+    <div class="task-input-footer">
+      <select v-model="priority" :disabled="submitting">
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+      <button type="submit" :disabled="!title || submitting">
+        {{ submitting ? 'Adding...' : 'Add' }}
+      </button>
+    </div>
     <p v-if="error" class="error">{{ error }}</p>
   </form>
 </template>
@@ -23,6 +36,8 @@ export default {
   data() {
     return {
       title: '',
+      description: '',
+      priority: 'medium',
       submitting: false,
       error: '',
     };
@@ -35,8 +50,14 @@ export default {
       this.error = '';
 
       try {
-        await axios.post(API_URL, { title: this.title });
+        await axios.post(API_URL, {
+          title: this.title,
+          description: this.description,
+          priority: this.priority,
+        });
         this.title = '';
+        this.description = '';
+        this.priority = 'medium';
         this.$emit('task-added');
       } catch (err) {
         this.error =
@@ -53,14 +74,12 @@ export default {
 <style scoped>
 .task-input {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 8px;
   margin-bottom: 24px;
 }
 
 .task-input input {
-  flex: 1;
-  min-width: 0;
   padding: 10px 14px;
   font-size: 15px;
   border: 2px solid #ddd;
@@ -70,6 +89,40 @@ export default {
 }
 
 .task-input input:focus {
+  border-color: #4a90d9;
+}
+
+.task-input textarea {
+  padding: 10px 14px;
+  font-size: 14px;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  outline: none;
+  resize: vertical;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+
+.task-input textarea:focus {
+  border-color: #4a90d9;
+}
+
+.task-input-footer {
+  display: flex;
+  gap: 8px;
+}
+
+.task-input select {
+  padding: 10px 12px;
+  font-size: 14px;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  outline: none;
+  background: #fff;
+  cursor: pointer;
+}
+
+.task-input select:focus {
   border-color: #4a90d9;
 }
 

@@ -8,7 +8,18 @@
 
     <ul v-else>
       <li v-for="task in tasks" :key="task._id" class="task-item">
-        <span class="task-title">{{ task.title }}</span>
+        <div class="task-content">
+          <div class="task-header">
+            <span class="task-title">{{ task.title }}</span>
+            <span
+              class="task-priority"
+              :class="'priority-' + (task.priority || 'medium')"
+            >
+              {{ task.priority || 'medium' }}
+            </span>
+          </div>
+          <p v-if="task.description" class="task-description">{{ task.description }}</p>
+        </div>
         <span class="task-date">{{ formatDate(task.createdAt) }}</span>
       </li>
     </ul>
@@ -50,7 +61,7 @@ export default {
 .task-item {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   padding: 12px 16px;
   margin-bottom: 8px;
   background: #fff;
@@ -64,11 +75,53 @@ export default {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
 }
 
+.task-content {
+  flex: 1;
+  margin-right: 12px;
+}
+
+.task-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
 .task-title {
   font-size: 15px;
   word-break: break-word;
-  flex: 1;
-  margin-right: 12px;
+}
+
+.task-description {
+  font-size: 13px;
+  color: #666;
+  margin-top: 4px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.task-priority {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.priority-low {
+  background: #e8f5e9;
+  color: #388e3c;
+}
+
+.priority-medium {
+  background: #fff3e0;
+  color: #f57c00;
+}
+
+.priority-high {
+  background: #fce4ec;
+  color: #d32f2f;
 }
 
 .task-date {
